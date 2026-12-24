@@ -109,7 +109,7 @@ class SnakeGame:
 
     def update(self) -> None:
         """한 프레임 동안 벌어지는 게임 규칙(이동, 충돌, 점수)을 계산합니다."""
-        if self.paused or self.game_over or self.won:
+        if self.paused or self.game_over or self.won: #일시정지, 게임오버, 게임 클리어시 계산 하지말고 바로 끝냄
             return
 
         # 1. 예약된 방향이 있으면 뱀의 진행 방향을 바꿉니다.
@@ -118,7 +118,7 @@ class SnakeGame:
         # 2. 다음으로 이동할 머리 위치를 미리 계산합니다.
         next_head = self.snake.next_head()
 
-        # 3. 벽에 부딪혔는지 검사합니다.
+        # 3. 벽에 부딪혔는지 검사합니다. 부딫히면 게임오버 계산 하지 않고 끝냄
         if self.snake.is_outside_board(next_head):
             self.game_over = True
             return
@@ -126,7 +126,7 @@ class SnakeGame:
         # 4. 이번 이동으로 먹이를 먹는지 확인합니다.
         ate_food = next_head == self.food.position
 
-        # 5. 자기 몸통과 부딪혔는지 검사합니다.
+        # 5. 자기 몸통과 부딪혔는지 검사합니다. 자기 몸통과 부딫히면 게임오버 계산하지 않고 끝냄
         if self.snake.will_hit_self(next_head, will_grow=ate_food):
             self.game_over = True
             return
@@ -137,7 +137,7 @@ class SnakeGame:
         # 7. 먹이를 먹었으면 점수를 올리고 새 먹이를 만듭니다.
         if ate_food:
             self.score += 1
-            if self.score > self.high_score:
+            if self.score > self.high_score: #현재 스코어가 최고 스코어보다 높으면 최고 스코어 갱신
                 self.high_score = self.score
 
             # 새 먹이를 놓을 빈 칸이 없으면 게임판을 다 채운 것이므로 승리!
@@ -146,8 +146,8 @@ class SnakeGame:
 
     def current_fps(self) -> int:
         """현재 점수에 맞는 게임 속도(FPS)를 계산합니다."""
-        bonus_speed = self.score // SPEED_UP_EVERY
-        return min(MAX_FPS, BASE_FPS + bonus_speed)
+        bonus_speed = self.score // SPEED_UP_EVERY #증가속도 = 점수 / 4 
+        return min(MAX_FPS, BASE_FPS + bonus_speed) #가장 작은 값을 반환(최대속도, 기본속도+증가속도 중) -> 게임속도 계산하되 최대속도 넘지못하도록
 
     def run(self) -> None:
         """게임의 메인 루프입니다.
@@ -160,16 +160,16 @@ class SnakeGame:
         """
         running = True
         while running:
-            running = self.handle_events()
-            self.update()
-            self.renderer.draw_frame(
-                snake=self.snake,
-                food=self.food,
-                score=self.score,
-                high_score=self.high_score,
-                paused=self.paused,
-                game_over=self.game_over,
-                won=self.won,
+            running = self.handle_events() #창 닫기, 키보드 입력등 뭔가 입력된 이벤트
+            self.update() #한프레임의 뱀 이동, 충돌 , 점수 상태 계산
+            self.renderer.draw_frame(       # 화면 그리는 함수
+                snake=self.snake, #뱀
+                food=self.food,   #먹이
+                score=self.score, #점수
+                high_score=self.high_score, #최고점수
+                paused=self.paused, #일시정지 화면
+                game_over=self.game_over, #게임 오버 화면
+                won=self.won, #게임 클리어시 화면
             )
             # clock.tick(FPS): 1초에 지정한 FPS만큼만 루프가 돌도록 잠깐 기다려 속도를 일정하게 유지합니다.
             self.clock.tick(self.current_fps())
